@@ -214,6 +214,19 @@ namespace eval ::DIO::formatters {
 
     ::itcl::class Postgres {
         inherit RootFormatter
+        private variable quote_escape_map [list ' '']
+
+        public variable no_backslash_escape true {
+            if {$no_backslash_escape} {
+                set quote_escape_map [list ' '']
+            } else {
+                set quote_escape_map [list \\ \\\\ ' '']
+            }
+        }
+
+        public method quote {a_string} {
+            return [string map $quote_escape_map $a_string]
+        }
 
         public method DATE {field_name val convert_to} {
             set secs [clock scan $val]

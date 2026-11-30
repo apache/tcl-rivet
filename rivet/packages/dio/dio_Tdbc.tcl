@@ -104,6 +104,20 @@ namespace eval DIO {
             # lets collect session variables that drive the strings
             # escaping rules
             switch [$this tdbc_connector_name] {
+                "postgres" {
+                    set conf_stm [[$this tdbc_connector] prepare {
+                        SHOW standard_conforming_strings
+                    }]
+
+                    try {
+                        set dbms_conf(standard_conforming_strings) \
+                            [lindex [$conf_stm allrows -as lists] 0 0]
+                        $special_fields_formatter configure -no_backslash_escape \
+                            [expr {$dbms_conf(standard_conforming_strings) eq "on"}]
+                    } finally {
+                        $conf_stm close
+                    }
+                }
                 "mysql" {
                     set conf_stm [[$this tdbc_connector] prepare {
                         SHOW SESSION VARIABLES WHERE Variable_name IN (
