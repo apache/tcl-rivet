@@ -64,8 +64,10 @@ namespace eval DIO {
             }
 
             set interface $connector_name
+            # ODBC currently uses Oracle's SQL formatting rules.
+            if {$interface eq "odbc"} { set interface "oracle" }
             $this set_field_formatter ::DIO::formatters::[::string totitle $interface]
-            set tdbc_connector "tdbc::${interface}"
+            set tdbc_connector "tdbc::${connector_name}"
 
             uplevel #0 package require ${tdbc_connector}
         }
@@ -112,8 +114,8 @@ namespace eval DIO {
                     try {
                         set dbms_conf(standard_conforming_strings) \
                             [lindex [$conf_stm allrows -as lists] 0 0]
-                        $special_fields_formatter configure -no_backslash_escape \
-                            [expr {$dbms_conf(standard_conforming_strings) eq "on"}]
+                        $special_fields_formatter configure \
+                                    -no_backslash_escape [expr {$dbms_conf(standard_conforming_strings) eq "on"}]
                     } finally {
                         $conf_stm close
                     }
@@ -136,8 +138,8 @@ namespace eval DIO {
                         
                         # dbms_conf(sql_mode) must be existing by contract
 
-                        $special_fields_formatter configure -no_backslash_escape \
-                                                [expr {"NO_BACKSLASH_ESCAPES" in [split $dbms_conf(sql_mode) ","]}]
+                        $special_fields_formatter configure \
+                            -no_backslash_escape [expr {"NO_BACKSLASH_ESCAPES" in [split $dbms_conf(sql_mode) ","]}]
 
                     } finally {
                         $conf_stm close

@@ -277,6 +277,10 @@ namespace eval ::DIO::formatters {
     ::itcl::class Oracle {
         inherit RootFormatter
 
+        public method quote {a_string} {
+            return [string map [list ' ''] $a_string]
+        }
+
         public method DATE {field_name val convert_to} {
                 set secs [clock scan $val]
                 set my_val [clock format $secs -format {%Y-%m-%d}]
